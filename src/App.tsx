@@ -42,6 +42,8 @@ import { SphynxMasterwork } from './components/SphynxMasterwork';
 import { initializeSovereignBridge } from './lib/sovereignBridge';
 import { MasterSystemWalkthrough } from './components/MasterSystemWalkthrough';
 import { OnboardingFlow } from './components/OnboardingFlow';
+import { GaiaRenderingWorkspace } from './components/GaiaRenderingWorkspace';
+import { QuickTerminalModal } from './components/QuickTerminalModal';
 
 declare global {
   interface Window {
@@ -87,11 +89,12 @@ function Scene({ viewMode }: { viewMode: string }) {
 }
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<'blackout' | 'portal' | 'index' | 'dashboard' | 'tesseract' | 'stream' | 'browser' | 'performance' | 'models' | 'orchestrator' | 'deep-link' | 'metaverse' | 'ethereal' | 'smarthome' | 'animus-void' | 'nexus-gate' | 'profile' | 'sphynx' | 'void-core' | 'metaverse-hub' | 'smart-sync' | 'spatial-nav'>('portal');
+  const [viewMode, setViewMode] = useState<'blackout' | 'portal' | 'index' | 'dashboard' | 'tesseract' | 'stream' | 'browser' | 'performance' | 'models' | 'orchestrator' | 'deep-link' | 'metaverse' | 'ethereal' | 'smarthome' | 'animus-void' | 'nexus-gate' | 'profile' | 'sphynx' | 'void-core' | 'metaverse-hub' | 'smart-sync' | 'spatial-nav' | 'gaia-engine'>('portal');
   const [show3FA, setShow3FA] = useState(false);
   const [isPresentationOpen, setIsPresentationOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isKernelOpen, setIsKernelOpen] = useState(false);
+  const [isQuickTermOpen, setIsQuickTermOpen] = useState(false);
   const [isHUDVisible, setIsHUDVisible] = useState(true);
 
   useEffect(() => {
@@ -362,6 +365,9 @@ export default function App() {
       {/* Presentation Overlay */}
       <NeuralPresentation isOpen={isPresentationOpen} onClose={() => setIsPresentationOpen(false)} />
 
+      {/* Quick Terminal Modal */}
+      <QuickTerminalModal isOpen={isQuickTermOpen} onClose={() => setIsQuickTermOpen(false)} />
+
       {/* Settings Sidebar */}
       <AnimatePresence>
         {isKernelOpen && <KernelSettings onClose={() => setIsKernelOpen(false)} />}
@@ -507,6 +513,14 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-4">
+              <button 
+                onClick={() => setIsQuickTermOpen(true)}
+                className="w-11 h-11 border border-cyan-500/20 bg-cyan-500/5 hover:bg-cyan-500/15 hover:border-cyan-500/50 rounded-full flex items-center justify-center transition-all group"
+                title="Quick Terminal Modal (/bin/sh)"
+              >
+                <Terminal className="w-5 h-5 text-cyan-400 group-hover:scale-110 transition-all" />
+              </button>
+
               <button 
                 onClick={() => setIsSearchOpen(true)}
                 className="w-11 h-11 border border-white/10 bg-white/5 hover:bg-rose-500/10 hover:border-rose-500/30 rounded-full flex items-center justify-center transition-all group"
@@ -896,6 +910,18 @@ export default function App() {
                <SpatialNavigator />
             </motion.div>
           )}
+
+          {viewMode === 'gaia-engine' && (
+            <motion.div
+              key="gaia-engine"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="w-full h-full"
+            >
+              <GaiaRenderingWorkspace onBack={() => setViewMode('index')} />
+            </motion.div>
+          )}
         </AnimatePresence>
 
         <NarratorHUD lastUpdateText={lastUpdateText} autoAnnounce={true} />
@@ -915,8 +941,10 @@ export default function App() {
         >
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide flex-1 py-1">
             {[
-              {id: 'index', icon: <Box className="w-4 h-4" />, color: 'text-white' },
-              { id: 'profile', icon: <User className="w-4 h-4" />, color: 'text-emerald-400' },
+              { id: 'index', icon: <Box className="w-4 h-4" />, color: 'text-white', label: 'Omni-Index' },
+              { id: 'gaia-engine', icon: <Cpu className="w-4 h-4" />, color: 'text-cyan-300', label: 'GAIA Hamiltonian Engine' },
+              { id: 'browser', icon: <Globe className="w-4 h-4" />, color: 'text-sky-400', label: 'Peer Browser' },
+              { id: 'profile', icon: <User className="w-4 h-4" />, color: 'text-emerald-400', label: 'Profile' },
               { id: 'metaverse', icon: <Globe className="w-4 h-4" />, color: 'text-rose-500' },
               { id: 'animus-void', icon: <Skull className="w-4 h-4" />, color: 'text-purple-500' },
               { id: 'nexus-gate', icon: <Zap className="w-4 h-4" />, color: 'text-cyan-400' },
@@ -937,6 +965,7 @@ export default function App() {
             ].map((item) => (
               <button
                 key={item.id}
+                title={(item as { label?: string }).label || item.id}
                 onClick={() => setViewMode(item.id as any)}
                 className={`p-3 rounded-xl transition-all hover:scale-110 min-w-max ${viewMode === item.id ? 'bg-white/10 brightness-125' : 'hover:bg-white/5 opacity-40 hover:opacity-100'}`}
               >

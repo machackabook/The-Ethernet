@@ -218,25 +218,33 @@ export function WebBrowser({ onBack }: { onBack?: () => void }) {
             <h4 className="text-[10px] font-black text-white/30 uppercase tracking-widest">Navigation</h4>
             <nav className="space-y-1">
               {[
-  { name: 'Synapse_Feed', icon: <MessageSquare className="w-3 h-3" />, active: url.includes('/feed') },
-  { name: 'Planetary_Pulse', icon: <Globe className="w-3 h-3" />, active: url.includes('/spatial') },
-  { name: 'Google_Nexus', icon: <div className="w-3 h-3 rounded-full bg-white flex items-center justify-center text-[8px] font-black text-black">G</div>, active: url.includes('google.com') },
-  { name: 'Kernel_Ops', icon: <Shield className="w-3 h-3" /> },
-  { name: 'Vault_Archive', icon: <Bookmark className="w-3 h-3" /> },
-].map(item => (
-  <button 
-    key={item.name} 
-    onClick={() => {
-      if (item.name === 'Google_Nexus') {
-         setUrl('https://www.google.com/search?q=nexus+aggregated+outward+direction');
-         setAddressBar('google://nexus.aggregated.nexus');
-      } else if (item.name === 'Planetary_Pulse') {
-         setUrl('https://nexus.social/spatial/navigation');
-         setAddressBar('spatial://nexus.nav');
-      }
-    }}
-    className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[10px] font-mono transition-all ${item.active ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' : 'text-white/40 hover:bg-white/5 hover:text-white/60'}`}
-  >
+                { name: 'Synapse_Feed', icon: <MessageSquare className="w-3 h-3" />, active: url.includes('/feed') },
+                { name: 'GAIA_Peer_Node', icon: <Cpu className="w-3 h-3" />, active: url.includes('ais-dev-jlczffst5r43ifqwvwqggz') },
+                { name: 'Planetary_Pulse', icon: <Globe className="w-3 h-3" />, active: url.includes('/spatial') },
+                { name: 'Google_Nexus', icon: <div className="w-3 h-3 rounded-full bg-white flex items-center justify-center text-[8px] font-black text-black">G</div>, active: url.includes('google.com') },
+                { name: 'Kernel_Ops', icon: <Shield className="w-3 h-3" />, active: false },
+                { name: 'Vault_Archive', icon: <Bookmark className="w-3 h-3" />, active: false },
+              ].map(item => (
+                <button 
+                  key={item.name} 
+                  onClick={() => {
+                    if (item.name === 'Synapse_Feed') {
+                      setUrl('https://nexus.social/feed/live');
+                      setAddressBar('https://nexus.social/feed/live');
+                    } else if (item.name === 'GAIA_Peer_Node') {
+                      const peer = 'https://ais-dev-jlczffst5r43ifqwvwqggz-697850819377.us-east1.run.app';
+                      setUrl(peer);
+                      setAddressBar(peer);
+                    } else if (item.name === 'Google_Nexus') {
+                      setUrl('https://www.google.com/search?q=nexus+aggregated+outward+direction');
+                      setAddressBar('google://nexus.aggregated.nexus');
+                    } else if (item.name === 'Planetary_Pulse') {
+                      setUrl('https://nexus.social/spatial/navigation');
+                      setAddressBar('spatial://nexus.nav');
+                    }
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[10px] font-mono transition-all ${item.active ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' : 'text-white/40 hover:bg-white/5 hover:text-white/60'}`}
+                >
                   {item.icon} {item.name}
                 </button>
               ))}
@@ -260,6 +268,26 @@ export function WebBrowser({ onBack }: { onBack?: () => void }) {
             <div className="absolute inset-0 z-50 bg-black flex flex-col items-center justify-center gap-4">
                <div className="w-12 h-12 border-2 border-cyan-500/20 border-t-cyan-500 rounded-full animate-spin" />
                <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">Establishing Secure Link...</span>
+            </div>
+          ) : url.startsWith('https://') && !url.includes('nexus.social') ? (
+            <div className="w-full h-full flex flex-col">
+              <div className="px-4 py-2 bg-[#0B0E17] border-b border-white/10 flex items-center justify-between text-[11px] font-mono text-white/60">
+                <span className="truncate">Connected Peer: {url}</span>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-cyan-400 hover:text-cyan-300 underline whitespace-nowrap ml-4"
+                >
+                  Open in new tab
+                </a>
+              </div>
+              <iframe
+                src={url}
+                title="Embedded Peer Node"
+                className="flex-1 w-full border-0 bg-black"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              />
             </div>
           ) : (
             <div className="max-w-xl mx-auto py-8 px-4 space-y-6">

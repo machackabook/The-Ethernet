@@ -71,87 +71,64 @@ export function StreamPanel({ onBack }: { onBack?: () => void }) {
     const commandStr = cmd.toLowerCase();
     
     if (commandStr === 'help') {
-      setLogs(prev => [...prev, '[AVAILABLE_COMMANDS]', 'auth/unlock - Request orchestration privileges', 'ping - Run network diagnostic cycle', 'eval <script> - Authorized JS execution', 'ask <query> - Neural link to Gaia Core', 'gh <cmd> - Simulate GitHub OS integration', 'gemini <query> - Direct Gemini CLI access', 'openai <query> - Simulated OpenAI link', 'clear - Reset terminal logs', 'upload - Ingest external modules' ]);
-    } else if (commandStr.startsWith('eval ')) {
-      const script = cmd.slice(5);
-      try {
-        // Create a sandbox-like environment for eval
-        const context = {
-          logs,
-          diagnostics,
-          bandwidth,
-          fileSystem,
-          appId: 'AE-M4',
-          kernel: '1.0.4',
-          now: new Date().toISOString(),
-          // Functional context
-          reboot: () => { setLogs(prev => [...prev, '[SYSTEM] REBOOTING...']); setTimeout(() => window.location.reload(), 1000); },
-          toggleHologram: () => {
-             window.dispatchEvent(new CustomEvent('nexus-telemetry', { detail: { type: 'HOLOGRAM_TOGGLE', active: true } }));
-             return 'Hologram Engaged';
-          }
-        };
-        // Execute eval in a way that can access the context
-        const execution = new Function('ctx', `with(ctx) { return ${script} }`);
-        const result = execution(context);
-        setLogs(prev => [...prev, `[EVAL_RESULT] ${JSON.stringify(result, null, 2)}`]);
-      } catch (err) {
-        setLogs(prev => [...prev, `[EVAL_ERROR] ${err}`]);
-      }
-    } else if (commandStr === 'ls') {
-      setLogs(prev => [...prev, '[FILE_SYSTEM_INDEX]', ...fileSystem.map(f => `${f.name.padEnd(20)} ${f.type.padEnd(10)} ${f.size}b`)]);
-    } else if (commandStr.startsWith('gh ')) {
-      const subCmd = commandStr.slice(3).trim();
-      setLogs(prev => [...prev, `[GH_CLI] Executing: gh ${subCmd}`]);
-      setTimeout(() => {
-        if (subCmd === 'repo list') {
-          setLogs(prev => [...prev, 'NAME             DESCRIPTION                        VISIBILITY', 'ae-m4-kernel     Core Nexus Orchestrator            public', 'gaia-consciousness Neural Synthesis Layer             private', 'void-fragments   Stored synaptic sketches           public']);
-        } else if (subCmd === 'auth status') {
-          setLogs(prev => [...prev, '✓ Logged into github.com as architect-azazel', '✓ Token: ************ (authorized)']);
-        } else {
-          setLogs(prev => [...prev, `[GH_ERROR] Command 'gh ${subCmd}' not implemented in this fragment.`]);
-        }
-      }, 500);
-    } else if (commandStr.startsWith('gemini ') || commandStr.startsWith('openai ')) {
-      const isGemini = commandStr.startsWith('gemini ');
-      const query = isGemini ? cmd.slice(7) : cmd.slice(7);
-      const provider = isGemini ? 'GEMINI' : 'OPENAI';
-      setLogs(prev => [...prev, `[${provider}_CLI] Connecting to ${provider} gateway...`]);
-      setThinking(true);
-      try {
-        // Reuse the Gemini implementation for both for simulation, or just use the existing logic
-        const response = await aiService.processRequest(
-          `[CLI_MODE: ${provider}] ${query}`,
-          `You are the ${provider} CLI assistant. Provide concise, technical, professional terminal-style output.`
-        );
-        setLogs(prev => [...prev, `[${provider}_OUTPUT] ${response.text}`]);
-      } catch (e) {
-        setLogs(prev => [...prev, `[${provider}_ERROR] Connection timed out or key invalid.`]);
-      } finally {
-        setThinking(false);
-      }
-    } else if (commandStr.startsWith('ask ')) {
-      const query = cmd.slice(4);
-      setThinking(true);
-      try {
-        const response = await aiService.processRequest(
-          query,
-          "You are the Gaia Core, the neural orchestration layer of the Nexus Protocol. Your responses are precise, technical, and incorporate themes of quantum consciousness and system optimization. You are embedded directly into the Stream Panel hub."
-        );
-        setLogs(prev => [...prev, `[GAIA] ${response.text}`]);
-      } catch (e) {
-        setLogs(prev => [...prev, `[ERROR] Neural link severed.`]);
-      } finally {
-        setThinking(false);
-      }
-    } else if (commandStr === 'ping') {
-      setLogs(prev => [...prev, '[STARTING_PING_CYCLE]', ...diagnostics.map(d => `${d.host}: ${d.latency}ms`), '[PING_COMPLETE]']);
+      setLogs(prev => [...prev, '[AVAILABLE_COMMANDS]', 'sh / exec <cmd> - Execute real shell command against /bin/sh', 'auth/unlock - Request orchestration privileges', 'ping - Run network diagnostic cycle', 'eval <script> - Authorized JS execution', 'ask <query> - Neural link to Gaia Core', 'gh <cmd> - Simulate GitHub OS integration', 'gemini <query> - Direct Gemini CLI access', 'clear - Reset terminal logs', 'upload - Ingest external modules' ]);
+      return;
     } else if (commandStr === 'clear') {
       setLogs(['[SYSTEM] Logs cleared.']);
+      return;
     } else if (commandStr === 'upload') {
       fileInputRef.current?.click();
-    } else {
-      setLogs(prev => [...prev, `[UNKNOWN] COMMAND: ${commandStr}`]);
+      return;
+    }
+
+    // Route real commands to /api/exec (streaming /bin/sh output)
+    const shellCommand = commandStr.startsWith('sh ') || commandStr.startsWith('exec ') ? cmd.replace(/^(sh|exec)\s+/, '') : cmd;
+
+    setThinking(true);
+    try {
+      const response = await fetch('/api/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ command: shellCommand }),
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error(`Shell execution failed: HTTP ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          try {
+            const pkt = JSON.parse(line);
+            if (pkt.type === 'stdout' || pkt.type === 'stderr') {
+              setLogs(prev => [...prev, pkt.data]);
+            } else if (pkt.type === 'exit') {
+              if (pkt.code !== 0) {
+                setLogs(prev => [...prev, `[EXIT CODE: ${pkt.code}]`]);
+              }
+            } else if (pkt.type === 'error') {
+              setLogs(prev => [...prev, `[ERROR] ${pkt.message}`]);
+            }
+          } catch {
+            setLogs(prev => [...prev, line]);
+          }
+        }
+      }
+    } catch (err) {
+      setLogs(prev => [...prev, `[EXEC_ERROR] ${err instanceof Error ? err.message : String(err)}`]);
+    } finally {
+      setThinking(false);
     }
   };
 

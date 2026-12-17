@@ -78,7 +78,7 @@ function AppIcon({ name, description, icon, color, onClick }: AppIconProps) {
   );
 }
 
-export function CommandCenter({ onViewChange }: { onViewChange: (view: 'dashboard' | 'tesseract' | 'stream' | 'profile' | 'metaverse' | 'void-core' | 'metaverse-hub' | 'smart-sync') => void }) {
+export function CommandCenter({ onViewChange }: { onViewChange: (view: 'dashboard' | 'tesseract' | 'stream' | 'profile' | 'metaverse' | 'void-core' | 'metaverse-hub' | 'smart-sync' | 'gaia-engine' | 'browser') => void }) {
   const [bootSequence, setBootSequence] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [showLedger, setShowLedger] = useState(false);
@@ -188,7 +188,7 @@ export function CommandCenter({ onViewChange }: { onViewChange: (view: 'dashboar
                   color={app.color}
                   onClick={() => {
                     if (app.id === 'ledger') setShowLedger(true);
-                    else if (['dashboard', 'tesseract', 'stream', 'void-core', 'metaverse-hub', 'smart-sync'].includes(app.id)) {
+                    else if (['gaia-engine', 'browser', 'dashboard', 'tesseract', 'stream', 'void-core', 'metaverse-hub', 'smart-sync'].includes(app.id)) {
                       onViewChange(app.id as any);
                     }
                   }}

@@ -86,6 +86,7 @@ export function GlobalSearch({ isOpen, onClose, onNavigate }: {
 
     // Static Settings/Directives
     const systemPoints = [
+      { id: 'gaia-engine', title: 'GAIA Hamiltonian Engine', desc: 'Coprime Prime Matrix, Symplectic Dynamics, ULEB128 Codec & Peer Node Bridge', cat: 'GAIA_CORE', icon: <Cpu className="w-4 h-4 text-cyan-400" />, view: 'gaia-engine' },
       { id: 'settings', title: 'System Config', desc: 'Adjust kernel parameters and auth keys', cat: 'Settings', icon: <Settings className="w-4 h-4 text-amber-400" />, view: 'settings' },
       { id: 'deep-link', title: 'Atlas Navigation', desc: 'Hubble Telemetry & Spacetime Mapping', cat: 'Astro', icon: <ShieldCheck className="w-4 h-4 text-rose-400" />, view: 'deep-link' },
       { id: 'performance', title: 'Performance Dashboard', desc: 'Real-time telemetry and network metrics', cat: 'Metrics', icon: <ActivityIcon className="w-4 h-4 text-emerald-400" />, view: 'performance' },

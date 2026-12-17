@@ -35,7 +35,7 @@ const DEFAULT_BAZAAR_ASSETS: MetaverseAsset[] = [
 ];
 
 export function MetaverseInteraction() {
-  const [activeTab, setActiveTab] = useState<'presence' | 'assets' | 'marketplace' | 'avatar' | 'devices' | 'world'>('presence');
+  const [activeTab, setActiveTab] = useState<'presence' | 'assets' | 'marketplace' | 'avatar' | 'devices' | 'world' | 'loadout'>('presence');
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
   const [keyMap, setKeyMap] = useState<Record<string, string>>(() => {

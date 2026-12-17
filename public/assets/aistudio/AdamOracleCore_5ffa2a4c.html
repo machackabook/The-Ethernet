@@ -1,0 +1,112 @@
+
+// === ADAM ORACLE CORE ===
+
+let scene, camera, renderer, controls, clock;
+let torus, ico, meshNet;
+
+const TERMS = 4;
+
+// Fourier Oracle
+function F(t,x,y,z){
+    let s=0;
+    for(let i=1;i<=TERMS;i++){
+        s += Math.sin(i*x + t*i)/i;
+        s += Math.cos(i*z - t*i)/i;
+    }
+    return s;
+}
+
+function init(container){
+
+    clock = new THREE.Clock();
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020205);
+
+    camera = new THREE.PerspectiveCamera(60,container.clientWidth/container.clientHeight,0.1,1000);
+    camera.position.set(6,4,10);
+
+    renderer = new THREE.WebGLRenderer({antialias:true});
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+    // TORUS (identity recursion)
+    torus = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(1.5,0.4,200,32),
+        new THREE.MeshStandardMaterial({
+            color:0x3b82f6,
+            metalness:1,
+            roughness:0,
+            emissive:0x1d4ed8
+        })
+    );
+    torus.position.y = 2;
+    scene.add(torus);
+
+    // ICOSAHEDRON (chaos core)
+    ico = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.2,2),
+        new THREE.MeshStandardMaterial({
+            wireframe:true,
+            color:0xff3366
+        })
+    );
+    scene.add(ico);
+
+    // NEURAL MESH (string net)
+    const points = [];
+    for(let i=0;i<200;i++){
+        points.push(new THREE.Vector3(
+            (Math.random()-0.5)*10,
+            (Math.random()-0.5)*10,
+            (Math.random()-0.5)*10
+        ));
+    }
+
+    meshNet = new THREE.Points(
+        new THREE.BufferGeometry().setFromPoints(points),
+        new THREE.PointsMaterial({size:0.05,color:0xffffff})
+    );
+    scene.add(meshNet);
+
+    // LIGHT
+    scene.add(new THREE.PointLight(0xffffff,2));
+    scene.add(new THREE.AmbientLight(0x404040));
+
+    window.addEventListener('resize',()=>resize(container));
+    animate();
+}
+
+function resize(container){
+    camera.aspect = container.clientWidth/container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+}
+
+function animate(){
+    requestAnimationFrame(animate);
+
+    const t = clock.getElapsedTime();
+
+    // TORUS evolves via Fourier
+    const scale = 1 + 0.3 * F(t,1,0,1);
+    torus.scale.set(scale,scale,scale);
+    torus.rotation.x += 0.01;
+    torus.rotation.y += 0.005;
+
+    // ICO chaos oscillation
+    ico.rotation.x += 0.02;
+    ico.rotation.y += 0.015;
+    ico.position.y = Math.sin(t)*1.5;
+
+    // Neural mesh breathing
+    meshNet.rotation.y += 0.002;
+
+    renderer.render(scene,camera);
+}
+
+// bootstrap
+init(document.getElementById("canvasContainer"));
